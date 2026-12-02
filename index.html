@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tasks</title>
+<meta name="theme-color" content="#e7e4df" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tasks">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--card:light-dark(#fff,#211e1b);--ink:light-dark(#141210,#ece8e2);--mute:light-dark(#6b655d,#a39b90);--line:light-dark(#d4cfc7,#38332d);--brick:light-dark(#c8371e,#ff7a5c);
+--ns:light-dark(#8a847b,#958d82);--ns-t:light-dark(#f6f4f1,#24211e);--prog:light-dark(#1f5fbf,#79a9ff);--prog-t:light-dark(#e8effb,#172236);--wait:light-dark(#b7741a,#f0b45a);--wait-t:light-dark(#fbf1df,#30260f);--done:light-dark(#2f7d4f,#6cc792);--done-t:light-dark(#e4f3ea,#14281c)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + clamp(16px,4vw,40px)) max(4vw,14px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 48px) max(4vw,14px,env(safe-area-inset-left))}
+h1{font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.sum{color:var(--mute);font-size:15px}.sum b{color:var(--brick);font-weight:600}
+.note{font-size:14px;color:var(--brick);margin:-6px 0 14px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+.add,.login{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px;margin-bottom:26px}
+.row1{display:flex;gap:8px}
+input[type=text],input[type=email],input[type=password]{flex:1;font-size:16px;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:transparent;width:100%}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600;white-space:nowrap}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.danger{background:var(--brick);color:#fff}
+.when{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{min-height:38px;padding:0 12px;border-radius:99px;border:1px solid var(--line);font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type=date]{min-height:38px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:transparent}
+textarea{width:100%;min-height:70px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:transparent;resize:vertical}
+details.more summary{font-size:14px;color:var(--mute);cursor:pointer;width:max-content}
+details.more textarea{margin-top:8px}
+h2{font-size:15px;font-weight:700;margin:22px 0 8px;display:flex;gap:8px;align-items:baseline}
+h2 span{color:var(--mute);font-weight:400}h2.od{color:var(--brick)}
+.list{display:grid;gap:8px}
+.task{--c:var(--ns);--t:var(--ns-t);background:var(--t);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;transition:background .25s}
+.task[data-s=prog]{--c:var(--prog);--t:var(--prog-t)}.task[data-s=wait]{--c:var(--wait);--t:var(--wait-t)}.task[data-s=done]{--c:var(--done);--t:var(--done-t)}
+.line{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 4px}
+.chk{width:44px;height:44px;flex:none;display:grid;place-items:center}
+.chk i{width:22px;height:22px;border-radius:50%;border:2px solid var(--c);display:block}
+.task[data-s=done] .chk i{background:var(--c);box-shadow:inset 0 0 0 3px var(--t)}
+.main{flex:1;text-align:left;min-height:44px;padding:4px 2px}
+.ttl{display:block;font-weight:500;overflow-wrap:anywhere}
+.task[data-s=done] .ttl{text-decoration:line-through;color:var(--mute)}
+.meta{display:block;font-size:13px;color:var(--mute)}.late{color:var(--brick);font-weight:600}
+.pill{flex:none;min-height:34px;padding:0 10px;border-radius:99px;font-size:13px;font-weight:600;color:var(--c);border:1.5px solid var(--c);white-space:nowrap}
+.set{border-top:1px solid var(--line);padding:12px 14px 14px;display:grid;gap:12px}
+.set label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.set input[type=text],.set textarea,.set input[type=date]{background:var(--card)}
+.sts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sts button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);font-size:13px;line-height:1.2;padding:4px;background:var(--card)}
+.sts button[aria-pressed=true]{border-color:var(--k);background:var(--k);color:#fff}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.set label.tog{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;min-height:44px}
+.tog input{width:20px;height:20px;accent-color:var(--brick)}
+.empty{color:var(--mute);font-size:15px;padding:18px;border:1.5px dashed var(--line);border-radius:12px;text-align:center}
+details.donebox{margin-top:26px}
+details.donebox summary{font-weight:700;font-size:15px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.foot{margin-top:36px;font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.foot button{color:var(--mute);text-decoration:underline;min-height:32px}
+@media(max-width:600px){.sts{grid-template-columns:repeat(2,minmax(0,1fr))}.pill{display:none}}
+@media(prefers-reduced-motion:reduce){.task{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><h1>Tasks</h1></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SB_URL='https://uvlottrooenummnablan.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2bG90dHJvb2VudW1tbmFibGFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNzAyOTEsImV4cCI6MjExMTc0NjI5MX0.s5yvOsZepaFMxijRfyDjk83DE6LtQEnwzxBLzs0zsdY';
+const app=document.getElementById('app');
+const ST={ns:'Not started',prog:'In progress',wait:'Waiting on something',done:'Done'};
+const COL={ns:'var(--ns)',prog:'var(--prog)',wait:'var(--wait)',done:'var(--done)'};
+const CYC={ns:'prog',prog:'wait',wait:'ns'};
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+let sb=null,user=null,tasks=[],mode='today',open=null,confirmId=null,note='',chan=null,authMsg='',loading=false;
+try{tasks=JSON.parse(ls('tasks-cache')||'[]')}catch(e){tasks=[]}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+let T=key(new Date());
+const toD=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const diff=k=>Math.round((toD(k)-toD(T))/864e5);
+function rel(k){if(!k)return'';const d=diff(k);if(d===0)return'today';if(d===1)return'tomorrow';if(d===-1)return'yesterday';
+  return toD(k).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}
+const find=id=>tasks.find(t=>t.id===id);
+
+/* ---------- data ---------- */
+async function load(){
+  if(!user)return;
+  let data=null,error=null;
+  try{({data,error}=await sb.from('tasks').select('*').order('created_at',{ascending:true}))}catch(e){error=e}
+  if(error){note=navigator.onLine?'Couldn’t load tasks. Pull to refresh or try again.':'You’re offline. Showing your last saved list.';render();return}
+  tasks=data;note='';ls('tasks-cache',JSON.stringify(tasks));render();
+}
+let lt=null;const reload=()=>{clearTimeout(lt);lt=setTimeout(load,250)};
+async function run(p){
+  try{const {error}=await p;if(error)throw error;note='';ls('tasks-cache',JSON.stringify(tasks))}
+  catch(e){note=navigator.onLine?'Couldn’t save that change. Try again.':'You’re offline, so that change didn’t save.';reload()}
+  render();
+}
+function patch(t,p){Object.assign(t,p);render();run(sb.from('tasks').update({...p,updated_at:new Date().toISOString()}).eq('id',t.id))}
+function subscribe(){
+  if(chan)sb.removeChannel(chan);
+  chan=sb.channel('tasks-'+user.id).on('postgres_changes',{event:'*',schema:'public',table:'tasks',filter:'user_id=eq.'+user.id},reload).subscribe();
+}
+
+/* ---------- views ---------- */
+function loginView(){
+  app.innerHTML='<div class="top"><h1>Tasks</h1></div>'+
+  '<form class="login" id="loginf"><div style="font-weight:600">Sign in to sync your tasks</div>'+
+  '<input type="email" id="em" placeholder="Email" autocomplete="email" required>'+
+  '<input type="password" id="pw" placeholder="Password (6+ characters)" autocomplete="current-password" minlength="6" required>'+
+  '<div class="row1"><button class="btn" type="submit" data-m="in" style="flex:1">Sign in</button><button class="btn ghost" type="submit" data-m="up" style="flex:1">Create account</button></div>'+
+  (authMsg?'<div class="meta" style="font-size:14px;color:var(--ink)">'+esc(authMsg)+'</div>':'')+'</form>';
+}
+function taskHTML(t){
+  const isOpen=open===t.id,s=t.status,meta=[];
+  if(s!=='done'){
+    if(t.due){const d=diff(t.due);meta.push(d<0?'<span class="late">Overdue · was due '+esc(rel(t.due))+'</span>':'Due '+esc(rel(t.due)))}
+    if(t.today&&t.today<T&&!(t.due&&diff(t.due)<0))meta.push('Carried over from '+esc(rel(t.today)));
+    if(t.notes)meta.push('Has info');
+  }else meta.push('Done '+esc(rel(t.done_at||T)));
+  let h='<div class="task" data-s="'+s+'" data-id="'+esc(t.id)+'"><div class="line">'+
+    '<button class="chk" data-act="done" aria-label="'+(s==='done'?'Mark not done':'Mark done')+'"><i></i></button>'+
+    '<button class="main" data-act="tog" aria-expanded="'+isOpen+'"><span class="ttl">'+esc(t.title)+'</span>'+(meta.length?'<span class="meta">'+meta.join(' · ')+'</span>':'')+'</button>'+
+    (s!=='done'?'<button class="pill" data-act="cyc" title="Change status">'+ST[s]+'</button>':'')+'</div>';
+  if(isOpen){
+    h+='<div class="set"><label>Task<input type="text" data-f="title" value="'+esc(t.title)+'"></label>'+
+      '<div><div style="font-size:13px;color:var(--mute);margin-bottom:4px">Status</div><div class="sts">'+
+      Object.keys(ST).map(k=>'<button data-act="st" data-v="'+k+'" style="--k:'+COL[k]+'" aria-pressed="'+(s===k)+'">'+ST[k]+'</button>').join('')+'</div></div>'+
+      '<label>Due date<input type="date" data-f="due" value="'+esc(t.due||'')+'"></label>'+
+      '<label class="tog"><input type="checkbox" data-f="today" '+(t.today?'checked':'')+'> On my list for today</label>'+
+      '<label>Info<textarea data-f="notes" placeholder="Links, details, who you’re waiting on…">'+esc(t.notes||'')+'</textarea></label>'+
+      '<div class="acts"><span class="meta">Added '+esc(rel(t.created))+'</span>'+
+      (confirmId===t.id?'<span style="display:flex;gap:8px"><button class="btn ghost" data-act="keep">Keep</button><button class="btn danger" data-act="rmyes">Delete for good</button></span>'
+        :'<button class="btn ghost" data-act="rm">Delete</button>')+'</div></div>';
+  }
+  return h+'</div>';
+}
+function section(title,list,cls,emptyMsg){
+  if(!list.length&&!emptyMsg)return'';
+  return '<h2'+(cls?' class="'+cls+'"':'')+'>'+title+' <span>'+list.length+'</span></h2><div class="list">'+
+    (list.length?list.map(taskHTML).join(''):'<div class="empty">'+emptyMsg+'</div>')+'</div>';
+}
+function render(){
+  if(!user){loginView();return}
+  T=key(new Date());
+  const live=tasks.filter(t=>t.status!=='done');
+  const byDue=(a,b)=>(a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:(a.created_at<b.created_at?-1:1);
+  const od=live.filter(t=>t.due&&t.due<T).sort(byDue);
+  const td=live.filter(t=>!od.includes(t)&&(t.due===T||(t.today&&t.today<=T))).sort(byDue);
+  const up=live.filter(t=>!od.includes(t)&&!td.includes(t)&&t.due).sort(byDue);
+  const sd=live.filter(t=>!od.includes(t)&&!td.includes(t)&&!t.due);
+  const dn=tasks.filter(t=>t.status==='done').sort((a,b)=>(b.done_at||'')<(a.done_at||'')?-1:1);
+  const now=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  const a=document.activeElement,fid=a&&a.id,keepT=document.getElementById('nt')?.value||'',keepN=document.getElementById('nn')?.value||'',keepD=document.getElementById('nd')?.value||'';
+  const doneOpen=ls('doneOpen')==='1';
+  app.innerHTML='<div class="top"><h1>Tasks</h1><div class="sum">'+esc(now)+' · '+td.length+' for today'+(od.length?' · <b>'+od.length+' overdue</b>':'')+'</div></div>'+
+    (note?'<p class="note">'+esc(note)+'</p>':'')+
+    '<form class="add" id="addf"><div class="row1"><input type="text" id="nt" placeholder="Add a task…" autocomplete="off" enterkeyhint="done" value="'+esc(keepT)+'"><button class="btn" type="submit">Add</button></div>'+
+    '<div class="when">'+[['today','Today'],['due','Due date'],['none','No date']].map(([k,l])=>'<button type="button" class="chip" data-act="mode" data-v="'+k+'" aria-pressed="'+(mode===k)+'">'+l+'</button>').join('')+
+    (mode==='due'?'<input type="date" id="nd" aria-label="Due date" value="'+esc(keepD||T)+'">':'')+'</div>'+
+    '<details class="more"'+(keepN?' open':'')+'><summary>Add info</summary><textarea id="nn" placeholder="Optional details">'+esc(keepN)+'</textarea></details></form>'+
+    section('Overdue',od,'od')+
+    section('Today',td,'','Nothing planned for today. Add a task above with “Today” selected.')+
+    section('Upcoming',up,'')+section('No date',sd,'')+
+    (dn.length?'<details class="donebox" id="donebox"'+(doneOpen?' open':'')+'><summary>Done ('+dn.length+')</summary><div class="list">'+dn.map(taskHTML).join('')+'</div>'+
+      (confirmId==='clear'?'<p style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" data-act="keep">Keep them</button><button class="btn danger" data-act="clearyes">Delete all done</button></p>'
+        :'<p><button class="btn ghost" data-act="clear">Clear done tasks</button></p>')+'</details>':'')+
+    '<div class="foot"><span>Signed in as '+esc(user.email)+'</span><button data-act="out">Sign out</button></div>';
+  if(fid&&/^(nt|nn)$/.test(fid))document.getElementById(fid)?.focus();
+}
+
+/* ---------- events ---------- */
+app.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(e.target.id==='loginf'){
+    const m=e.submitter?.dataset.m||'in',email=document.getElementById('em').value.trim(),password=document.getElementById('pw').value;
+    authMsg='Working…';loginView();
+    const r=m==='up'?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email,password});
+    if(r.error)authMsg=r.error.message;
+    else if(m==='up'&&!r.data.session)authMsg='Account created. Check your email for a confirmation link, then come back and sign in.';
+    else authMsg='';
+    if(!user)loginView();return;
+  }
+  const t=document.getElementById('nt'),title=t.value.trim();if(!title){t.focus();return}
+  const due=mode==='due'?(document.getElementById('nd')?.value||null):null;
+  const notes=(document.getElementById('nn')?.value||'').trim();
+  const row={id:crypto.randomUUID(),title,notes,status:'ns',due,today:mode==='today'?T:null,created:T,created_at:new Date().toISOString()};
+  tasks.push(row);t.value='';const n=document.getElementById('nn');if(n)n.value='';
+  render();document.getElementById('nt').focus();
+  const {created_at,...ins}=row;run(sb.from('tasks').insert(ins));
+});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const act=b.dataset.act,el=b.closest('.task'),t=el&&find(el.dataset.id);
+  if(act==='out'){sb.auth.signOut();return}
+  if(act==='mode'){mode=b.dataset.v;render();return}
+  if(act==='tog'){open=open===t.id?null:t.id;confirmId=null;render();return}
+  if(act==='done'){patch(t,t.status==='done'?{status:'ns',done_at:null}:{status:'done',done_at:T});return}
+  if(act==='cyc'){patch(t,{status:CYC[t.status]||'ns'});return}
+  if(act==='st'){const v=b.dataset.v;patch(t,{status:v,done_at:v==='done'?T:null});return}
+  if(act==='rm'){confirmId=t.id;render();return}
+  if(act==='keep'){confirmId=null;render();return}
+  if(act==='rmyes'){tasks=tasks.filter(x=>x!==t);confirmId=null;open=null;render();run(sb.from('tasks').delete().eq('id',t.id));return}
+  if(act==='clear'){confirmId='clear';render();return}
+  if(act==='clearyes'){const ids=tasks.filter(x=>x.status==='done').map(x=>x.id);tasks=tasks.filter(x=>x.status!=='done');confirmId=null;render();run(sb.from('tasks').delete().in('id',ids));return}
+});
+app.addEventListener('change',e=>{
+  const f=e.target.dataset.f;if(!f)return;const t=find(e.target.closest('.task').dataset.id);
+  if(f==='title'){const v=e.target.value.trim();if(v)patch(t,{title:v});else render()}
+  else if(f==='notes')patch(t,{notes:e.target.value.trim()});
+  else if(f==='due')patch(t,{due:e.target.value||null});
+  else if(f==='today')patch(t,{today:e.target.checked?T:null});
+});
+app.addEventListener('toggle',e=>{if(e.target.id==='donebox')ls('doneOpen',e.target.open?'1':'0')},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user){load()}});
+window.addEventListener('online',()=>user&&load());
+
+/* ---------- start ---------- */
+if(!window.supabase){app.innerHTML='<div class="top"><h1>Tasks</h1></div><p class="note">Couldn’t load. Check your connection and reopen the app.</p>'}
+else{
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  sb.auth.onAuthStateChange((ev,session)=>{
+    const was=user&&user.id;user=session?session.user:null;
+    if(user&&was!==user.id){render();load();subscribe()}
+    if(!user){tasks=[];ls('tasks-cache','[]');if(chan){sb.removeChannel(chan);chan=null}render()}
+  });
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
